@@ -19,6 +19,7 @@ import Settings from './pages/admin/Settings';
 import MyOrders from './pages/MyOrders';
 
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
             <Route path="/admin/users" element={<UserList />} />
             <Route path="/admin/settings" element={<Settings />} />
           </Routes>
+          <Footer />
         </CartProvider>
       </AuthProvider>
     </Router>
