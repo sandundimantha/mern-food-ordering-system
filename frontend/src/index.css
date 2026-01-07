@@ -156,9 +156,9 @@ ul {
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   transition: all 0.3s ease;
-  padding-bottom: 1.5rem;
-  text-align: center;
   border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
 }
 
 .food-card:hover {
@@ -173,34 +173,53 @@ ul {
   object-fit: cover;
 }
 
+.food-card-content {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
 .food-card h3 {
-  margin: 1.5rem 0 0.5rem;
+  margin: 0 0 0.5rem;
   color: var(--secondary-color);
   font-size: 1.4rem;
 }
 
-.food-card p {
-  color: var(--text-secondary);
-  padding: 0 1rem;
+.food-meta {
+  font-weight: 500;
 }
 
-.food-card .price {
-  font-size: 1.3rem;
-  font-weight: bold;
+.food-card .description {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  flex: 1;
+  margin-bottom: 1rem;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+}
+
+.price {
+  font-size: 1.4rem;
+  font-weight: 800;
   color: var(--secondary-color);
-  margin: 1rem 0;
 }
 
 .food-card button {
   background-color: var(--secondary-color);
   color: #fff;
   border: none;
-  padding: 0.8rem 2rem;
+  padding: 0.6rem 1.2rem;
   border-radius: 50px;
   cursor: pointer;
-  margin-top: 1rem;
   font-weight: 600;
   transition: background 0.3s;
+  font-size: 0.9rem;
 }
 
 .food-card button:hover {
