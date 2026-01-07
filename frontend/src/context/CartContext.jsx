@@ -1,40 +1,118 @@
-import { createContext, useState, useEffect } from 'react';
+import { createContext, useState, useEffect, useContext } from 'react';
+import axios from 'axios';
+import AuthContext from './AuthContext';
 
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
+    const { user } = useContext(AuthContext);
 
+    // Load cart from server if logged in, else local storage
     useEffect(() => {
-        const storedCart = localStorage.getItem('cartItems');
-        if (storedCart) {
-            setCartItems(JSON.parse(storedCart));
+        if (user && user.token) {
+            const fetchServerCart = async () => {
+                try {
+                    const config = { headers: { Authorization: `Bearer ${user.token}` } };
+                    const { data } = await axios.get('http://localhost:5000/api/cart', config);
+                    // Map server items to frontend format if needed
+                    const mappedItems = data.items.map(item => ({
+                        _id: item.foodId._id,
+                        name: item.foodId.name,
+                        price: item.foodId.price,
+                        image: item.foodId.image,
+                        qty: item.quantity
+                    }));
+                    setCartItems(mappedItems);
+                } catch (error) {
+                    console.error("Failed to fetch server cart", error);
+                }
+            }
+            fetchServerCart();
+        } else {
+            const storedCart = localStorage.getItem('cartItems');
+            if (storedCart) {
+                setCartItems(JSON.parse(storedCart));
+            }
         }
-    }, []);
+    }, [user]);
 
+    // Save to local storage only if NOT logged in
     useEffect(() => {
-        localStorage.setItem('cartItems', JSON.stringify(cartItems));
-    }, [cartItems]);
+        if (!user) {
+            localStorage.setItem('cartItems', JSON.stringify(cartItems));
+        }
+    }, [cartItems, user]);
 
-    const addToCart = (food) => {
-        setCartItems((prevItems) => {
-            const existItem = prevItems.find((x) => x._id === food._id);
+    const addToCart = async (item) => {
+        if (user && user.token) {
+            try {
+                const config = { headers: { Authorization: `Bearer ${user.token}` } };
+                const { data } = await axios.post('http://localhost:5000/api/cart', {
+                    foodId: item._id,
+                    quantity: 1,
+                    price: item.price
+                }, config);
+
+                // Update local state with server response (which returns full populated cart)
+                const mappedItems = data.items.map(i => ({
+                    _id: i.foodId._id,
+                    name: i.foodId.name,
+                    price: i.foodId.price,
+                    image: i.foodId.image,
+                    qty: i.quantity
+                }));
+                setCartItems(mappedItems);
+            } catch (error) {
+                alert('Failed to add to server cart');
+            }
+        } else {
+            const existItem = cartItems.find((x) => x._id === item._id);
             if (existItem) {
-                return prevItems.map((x) =>
-                    x._id === food._id ? { ...x, qty: x.qty + 1 } : x
+                setCartItems(
+                    cartItems.map((x) =>
+                        x._id === item._id ? { ...existItem, qty: existItem.qty + 1 } : x
+                    )
                 );
             } else {
-                return [...prevItems, { ...food, qty: 1 }];
+                setCartItems([...cartItems, { ...item, qty: 1 }]);
             }
-        });
+        }
     };
 
-    const removeFromCart = (id) => {
-        setCartItems((prevItems) => prevItems.filter((x) => x._id !== id));
+    const removeFromCart = async (id) => {
+        if (user && user.token) {
+            try {
+                const config = { headers: { Authorization: `Bearer ${user.token}` } };
+                const { data } = await axios.delete(`http://localhost:5000/api/cart/${id}`, config);
+                const mappedItems = data.items.map(i => ({
+                    _id: i.foodId._id,
+                    name: i.foodId.name,
+                    price: i.foodId.price,
+                    image: i.foodId.image,
+                    qty: i.quantity
+                }));
+                setCartItems(mappedItems);
+            } catch (error) {
+                console.error("Failed to remove from server cart", error);
+            }
+        } else {
+            setCartItems(cartItems.filter((item) => item._id !== id));
+        }
     };
 
-    const clearCart = () => {
-        setCartItems([]);
+    const clearCart = async () => {
+        if (user && user.token) {
+            try {
+                const config = { headers: { Authorization: `Bearer ${user.token}` } };
+                await axios.delete('http://localhost:5000/api/cart', config);
+                setCartItems([]);
+            } catch (error) {
+                console.error("Failed to clear server cart", error);
+            }
+        } else {
+            setCartItems([]);
+        }
     };
 
     return (

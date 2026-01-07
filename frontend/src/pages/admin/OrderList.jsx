@@ -26,16 +26,28 @@ const OrderList = () => {
         }
     };
 
+    const deleteHandler = async (id) => {
+        if (window.confirm('Are you sure you want to delete this order?')) {
+            try {
+                const config = { headers: { Authorization: `Bearer ${user.token}` } };
+                await axios.delete(`http://localhost:5000/api/orders/${id}`, config);
+                fetchOrders();
+            } catch (error) {
+                alert('Delete failed');
+            }
+        }
+    };
+
     return (
         <div className="order-list-container">
             <h1>Order Management</h1>
-            <table>
+            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>Order ID</th>
                         <th>User</th>
-                        <th>Date</th>
                         <th>Total</th>
+                        <th>Date</th>
                         <th>Status</th>
                         <th>Action</th>
                     </tr>
@@ -43,15 +55,16 @@ const OrderList = () => {
                 <tbody>
                     {orders.map((order) => (
                         <tr key={order._id}>
-                            <td>{order._id}</td>
-                            <td>{order.user && order.user.name}</td>
-                            <td>{order.createdAt.substring(0, 10)}</td>
-                            <td>${order.totalPrice}</td>
-                            <td>{order.status}</td>
+                            <td>{order.orderNumber || order._id}</td>
+                            <td>{order.userId && order.userId.name}</td>
+                            <td>${order.totalAmount}</td>
+                            <td>{order.createdAt ? order.createdAt.substring(0, 10) : ''}</td>
+                            <td>{order.orderStatus}</td>
                             <td>
-                                {order.status !== 'Delivered' && (
+                                {order.orderStatus !== 'Delivered' && (
                                     <button onClick={() => deliverHandler(order._id)}>Mark Delivered</button>
                                 )}
+                                <button className="btn-secondary" style={{ marginLeft: '10px' }} onClick={() => deleteHandler(order._id)}>Delete</button>
                             </td>
                         </tr>
                     ))}

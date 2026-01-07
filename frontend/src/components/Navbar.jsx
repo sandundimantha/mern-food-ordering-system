@@ -18,6 +18,8 @@ const Navbar = () => {
                 {user ? (
                     <>
                         <span>{user.name}</span>
+                        <Link to="/profile">Profile</Link>
+                        <Link to="/myorders">My Orders</Link>
                         {user.role === 'admin' && <Link to="/admin/dashboard">Dashboard</Link>}
                         <button onClick={logout} className="btn-logout" style={{ background: 'none', border: 'none', color: '#ff6b6b', cursor: 'pointer', fontSize: '1rem' }}>Logout</button>
                     </>

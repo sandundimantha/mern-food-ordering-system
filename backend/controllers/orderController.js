@@ -7,20 +7,27 @@ const addOrderItems = async (req, res) => {
     const {
         orderItems,
         shippingAddress,
+        deliveryAddress,
         paymentMethod,
         totalPrice,
+        totalAmount,
+        subtotal,
+        deliveryFee
     } = req.body;
 
-    if (orderItems && orderItems.length === 0) {
+    if ((!orderItems && !req.body.items) || (orderItems && orderItems.length === 0)) {
         res.status(400);
         throw new Error('No order items');
     } else {
         const order = new Order({
-            orderItems,
-            user: req.user._id,
-            shippingAddress,
+            orderNumber: `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            userId: req.user._id,
+            items: orderItems || req.body.items,
+            deliveryAddress: deliveryAddress || shippingAddress,
             paymentMethod,
-            totalPrice,
+            subtotal: subtotal || totalPrice, // fallback
+            deliveryFee: deliveryFee || 0,
+            totalAmount: totalAmount || totalPrice
         });
 
         const createdOrder = await order.save();
@@ -32,7 +39,7 @@ const addOrderItems = async (req, res) => {
 // @route   GET /api/orders/:id
 // @access  Private
 const getOrderById = async (req, res) => {
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
+    const order = await Order.findById(req.params.id).populate('userId', 'name email');
 
     if (order) {
         res.json(order);
@@ -46,7 +53,7 @@ const getOrderById = async (req, res) => {
 // @route   GET /api/orders/myorders
 // @access  Private
 const getMyOrders = async (req, res) => {
-    const orders = await Order.find({ user: req.user._id });
+    const orders = await Order.find({ userId: req.user._id }).sort({ createdAt: -1 });
     res.json(orders);
 };
 
@@ -54,7 +61,7 @@ const getMyOrders = async (req, res) => {
 // @route   GET /api/orders
 // @access  Private/Admin
 const getOrders = async (req, res) => {
-    const orders = await Order.find({}).populate('user', 'id name');
+    const orders = await Order.find({}).populate('userId', 'id name').sort({ createdAt: -1 });
     res.json(orders);
 };
 
@@ -65,9 +72,8 @@ const updateOrderStatus = async (req, res) => {
     const order = await Order.findById(req.params.id);
 
     if (order) {
-        order.status = req.body.status || order.status;
+        order.orderStatus = req.body.status || order.orderStatus;
         if (req.body.status === 'Delivered') {
-            order.isDelivered = true;
             order.deliveredAt = Date.now();
         }
 
@@ -79,10 +85,47 @@ const updateOrderStatus = async (req, res) => {
     }
 };
 
+// @desc    Cancel order (User)
+// @route   PUT /api/orders/:id/cancel
+// @access  Private
+const cancelOrder = async (req, res) => {
+    const order = await Order.findById(req.params.id);
+
+    if (order) {
+        if (order.orderStatus !== 'Pending') {
+            res.status(400);
+            throw new Error('Cannot cancel order that is already processing or delivered');
+        }
+        order.orderStatus = 'Cancelled';
+        const updatedOrder = await order.save();
+        res.json(updatedOrder);
+    } else {
+        res.status(404);
+        throw new Error('Order not found');
+    }
+};
+
+// @desc    Delete order (Admin)
+// @route   DELETE /api/orders/:id
+// @access  Private/Admin
+const deleteOrder = async (req, res) => {
+    const order = await Order.findById(req.params.id);
+
+    if (order) {
+        await order.deleteOne();
+        res.json({ message: 'Order removed' });
+    } else {
+        res.status(404);
+        throw new Error('Order not found');
+    }
+}
+
 module.exports = {
     addOrderItems,
     getOrderById,
     getMyOrders,
     getOrders,
     updateOrderStatus,
+    cancelOrder,
+    deleteOrder
 };

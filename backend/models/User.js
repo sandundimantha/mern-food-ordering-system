@@ -8,6 +8,8 @@ const userSchema = mongoose.Schema({
     role: { type: String, enum: ['user', 'admin'], default: 'user' },
     phone: { type: String, required: true },
     address: { type: String, required: true },
+    profileImage: { type: String, default: '' },
+    isBlocked: { type: Boolean, default: false },
 }, { timestamps: true });
 
 userSchema.pre('save', async function (next) {

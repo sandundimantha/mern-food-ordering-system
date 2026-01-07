@@ -10,6 +10,7 @@ const AdminDashboard = () => {
                     <li><Link to="/admin/categories">Category Management</Link></li>
                     <li><Link to="/admin/orders">Order Management</Link></li>
                     <li><Link to="/admin/users">User Management</Link></li>
+                    <li><Link to="/admin/settings">Website Settings</Link></li>
                 </ul>
             </nav>
         </div>

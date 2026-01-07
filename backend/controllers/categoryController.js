@@ -1,5 +1,8 @@
 const Category = require('../models/Category');
 
+// @desc    Fetch all categories
+// @route   GET /api/categories
+// @access  Public
 const getCategories = async (req, res) => {
     try {
         const categories = await Category.find({});
@@ -9,14 +12,17 @@ const getCategories = async (req, res) => {
     }
 };
 
+// @desc    Create a category
+// @route   POST /api/categories
+// @access  Private/Admin
 const addCategory = async (req, res) => {
+    const { name, image, description, isActive } = req.body;
+
     try {
-        const { name } = req.body;
-        const categoryExists = await Category.findOne({ name });
-        if (categoryExists) {
-            return res.status(400).json({ message: 'Category already exists' });
-        }
-        const category = new Category({ name });
+        const category = new Category({
+            name, image, description, isActive
+        });
+
         const createdCategory = await category.save();
         res.status(201).json(createdCategory);
     } catch (error) {
@@ -24,11 +30,20 @@ const addCategory = async (req, res) => {
     }
 };
 
+// @desc    Update a category
+// @route   PUT /api/categories/:id
+// @access  Private/Admin
 const updateCategory = async (req, res) => {
+    const { name, image, description, isActive } = req.body;
     try {
         const category = await Category.findById(req.params.id);
+
         if (category) {
-            category.name = req.body.name || category.name;
+            category.name = name || category.name;
+            category.image = image || category.image;
+            category.description = description || category.description;
+            category.isActive = isActive !== undefined ? isActive : category.isActive;
+
             const updatedCategory = await category.save();
             res.json(updatedCategory);
         } else {
@@ -39,6 +54,9 @@ const updateCategory = async (req, res) => {
     }
 };
 
+// @desc    Delete a category
+// @route   DELETE /api/categories/:id
+// @access  Private/Admin
 const deleteCategory = async (req, res) => {
     try {
         const category = await Category.findById(req.params.id);

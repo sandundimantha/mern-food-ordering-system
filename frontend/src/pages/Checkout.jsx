@@ -19,10 +19,10 @@ const Checkout = () => {
         const orderData = {
             orderItems: cartItems.map(item => ({
                 name: item.name,
-                qty: item.qty,
+                quantity: item.qty,
                 image: item.image,
                 price: item.price,
-                food: item._id
+                foodId: item._id
             })),
             shippingAddress: address,
             paymentMethod,
