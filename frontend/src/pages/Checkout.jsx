@@ -1,0 +1,68 @@
+import { useState, useContext } from 'react';
+import CartContext from '../context/CartContext';
+import AuthContext from '../context/AuthContext';
+import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
+
+const Checkout = () => {
+    const { cartItems, clearCart } = useContext(CartContext);
+    const { user } = useContext(AuthContext);
+    const [address, setAddress] = useState('');
+    const [paymentMethod, setPaymentMethod] = useState('Cash');
+    const navigate = useNavigate();
+
+    const total = cartItems.reduce((acc, item) => acc + item.qty * item.price, 0);
+
+    const submitHandler = async (e) => {
+        e.preventDefault();
+
+        const orderData = {
+            orderItems: cartItems.map(item => ({
+                name: item.name,
+                qty: item.qty,
+                image: item.image,
+                price: item.price,
+                food: item._id
+            })),
+            shippingAddress: address,
+            paymentMethod,
+            totalPrice: total
+        };
+
+        try {
+            const config = {
+                headers: {
+                    Authorization: `Bearer ${user.token}`,
+                },
+            };
+            await axios.post('http://localhost:5000/api/orders', orderData, config);
+            clearCart();
+            alert('Order Placed Successfully!');
+            navigate('/');
+        } catch (error) {
+            alert('Order Failed');
+        }
+    };
+
+    return (
+        <div className="checkout-container">
+            <h1>Checkout</h1>
+            <form onSubmit={submitHandler}>
+                <input
+                    type="text"
+                    placeholder="Address"
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    required
+                />
+                <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
+                    <option value="Cash">Cash</option>
+                    <option value="Card">Card</option>
+                </select>
+                <h2>Total: ${total.toFixed(2)}</h2>
+                <button type="submit" className="btn-primary">Place Order</button>
+            </form>
+        </div>
+    );
+};
+export default Checkout;
