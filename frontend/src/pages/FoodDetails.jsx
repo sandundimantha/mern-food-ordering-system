@@ -73,7 +73,7 @@ const FoodDetails = () => {
                 <h2>Reviews</h2>
                 {reviews.length === 0 && <p>No reviews yet.</p>}
                 {reviews.map(r => (
-                    <div key={r._id} style={{ background: '#16213e', padding: '1rem', marginTop: '1rem', borderRadius: '5px' }}>
+                    <div key={r._id} style={{ padding: '1rem', marginTop: '1rem', borderRadius: '5px', border: '1px solid #eee' }}>
                         <strong>{r.userId.name}</strong>
                         <span style={{ color: '#f1c40f', marginLeft: '10px' }}>{r.rating} / 5</span>
                         <p>{r.comment}</p>

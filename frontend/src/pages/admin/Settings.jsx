@@ -36,7 +36,7 @@ const Settings = () => {
     };
 
     return (
-        <div className="settings-container" style={{ maxWidth: '600px', margin: '4rem auto', padding: '2rem', background: '#16213e', borderRadius: '10px' }}>
+        <div className="settings-container">
             <h1>Website Settings</h1>
             <form onSubmit={submitHandler}>
                 <label>Site Name</label>

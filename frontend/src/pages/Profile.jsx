@@ -50,7 +50,8 @@ const Profile = () => {
     };
 
     return (
-        <div className="profile-container" style={{ maxWidth: '500px', margin: '4rem auto', padding: '2rem', background: '#16213e', borderRadius: '10px' }}>
+
+        <div className="profile-container">
             <h2>User Profile</h2>
             {message && <p style={{ color: 'red' }}>{message}</p>}
             <form onSubmit={submitHandler}>

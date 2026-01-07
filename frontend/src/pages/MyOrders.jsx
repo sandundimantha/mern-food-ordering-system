@@ -35,12 +35,12 @@ const MyOrders = () => {
     };
 
     return (
-        <div className="my-orders-container" style={{ maxWidth: '800px', margin: '4rem auto', padding: '2rem', backgroundColor: '#16213e', borderRadius: '15px' }}>
+        <div className="my-orders-container">
             <h1>My Orders</h1>
             {orders.length === 0 ? <p>No orders found.</p> : (
-                <table style={{ width: '100%', borderCollapse: 'collapse', color: 'white' }}>
+                <table>
                     <thead>
-                        <tr style={{ textAlign: 'left', borderBottom: '2px solid #333' }}>
+                        <tr>
                             <th style={{ padding: '1rem' }}>Order ID</th>
                             <th style={{ padding: '1rem' }}>Date</th>
                             <th style={{ padding: '1rem' }}>Total</th>

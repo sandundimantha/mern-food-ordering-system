@@ -51,7 +51,7 @@ const UserList = () => {
     }
 
     return (
-        <div className="user-list-container" style={{ maxWidth: '1000px', margin: '4rem auto', padding: '2rem', backgroundColor: '#16213e', borderRadius: '15px' }}>
+        <div className="user-list-container">
             <h1>User Management</h1>
 
             <form onSubmit={searchHandler} style={{ marginBottom: '1rem', display: 'flex', gap: '10px' }}>
@@ -65,7 +65,7 @@ const UserList = () => {
                 <button type="submit" className="btn-primary">Search</button>
             </form>
 
-            <table style={{ width: '100%', borderCollapse: 'collapse', color: 'white' }}>
+            <table>
                 <thead>
                     <tr style={{ textAlign: 'left', borderBottom: '2px solid #333' }}>
                         <th style={{ padding: '1rem' }}>Name</th>
@@ -77,12 +77,12 @@ const UserList = () => {
                 </thead>
                 <tbody>
                     {users.map((u) => (
-                        <tr key={u._id} style={{ borderBottom: '1px solid #333' }}>
-                            <td style={{ padding: '1rem' }}>{u.name}</td>
-                            <td style={{ padding: '1rem' }}>{u.email}</td>
-                            <td style={{ padding: '1rem' }}>{u.role}</td>
-                            <td style={{ padding: '1rem', color: u.isBlocked ? 'red' : 'green' }}>{u.isBlocked ? 'Blocked' : 'Active'}</td>
-                            <td style={{ padding: '1rem' }}>
+                        <tr key={u._id}>
+                            <td>{u.name}</td>
+                            <td>{u.email}</td>
+                            <td>{u.role}</td>
+                            <td style={{ color: u.isBlocked ? 'red' : 'green' }}>{u.isBlocked ? 'Blocked' : 'Active'}</td>
+                            <td>
                                 <button className="btn-secondary" style={{ marginRight: '10px', backgroundColor: u.isBlocked ? 'green' : 'orange' }} onClick={() => toggleBlockHandler(u)}>
                                     {u.isBlocked ? 'Unblock' : 'Block'}
                                 </button>

@@ -67,7 +67,7 @@ const FoodList = () => {
             </button>
 
             {showForm && (
-                <form onSubmit={addFoodHandler} className="add-food-form" style={{ margin: '1rem 0', padding: '1rem', background: '#333' }}>
+                <form onSubmit={addFoodHandler} className="add-food-form">
                     <input type="text" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} required />
                     <input type="text" placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} required />
                     <input type="number" placeholder="Price" value={price} onChange={(e) => setPrice(e.target.value)} required />
@@ -82,9 +82,9 @@ const FoodList = () => {
                 </form>
             )}
 
-            <table style={{ width: '100%', marginTop: '1rem', borderCollapse: 'collapse' }}>
+            <table>
                 <thead>
-                    <tr style={{ borderBottom: '1px solid #555' }}>
+                    <tr>
                         <th>Name</th>
                         <th>Price</th>
                         <th>Category</th>
@@ -93,7 +93,7 @@ const FoodList = () => {
                 </thead>
                 <tbody>
                     {foods.map((food) => (
-                        <tr key={food._id} style={{ borderBottom: '1px solid #333' }}>
+                        <tr key={food._id}>
                             <td>{food.name}</td>
                             <td>${food.price}</td>
                             <td>{food.categoryId}</td>
