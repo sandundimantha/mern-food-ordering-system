@@ -48,17 +48,37 @@ const Checkout = () => {
         <div className="checkout-container">
             <h1>Checkout</h1>
             <form onSubmit={submitHandler}>
+                <h3>Delivery Address</h3>
                 <input
                     type="text"
-                    placeholder="Address"
+                    placeholder="Enter your address"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     required
                 />
-                <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-                    <option value="Cash">Cash</option>
-                    <option value="Card">Card</option>
-                </select>
+
+                <h3>Payment Method</h3>
+                <div className="payment-options">
+                    <div
+                        className={`payment-card ${paymentMethod === 'Card' ? 'selected' : ''}`}
+                        onClick={() => setPaymentMethod('Card')}
+                    >
+                        <span>💳</span> Credit Card
+                    </div>
+                    <div
+                        className={`payment-card ${paymentMethod === 'PayPal' ? 'selected' : ''}`}
+                        onClick={() => setPaymentMethod('PayPal')}
+                    >
+                        <span>🅿️</span> PayPal
+                    </div>
+                    <div
+                        className={`payment-card ${paymentMethod === 'Cash' ? 'selected' : ''}`}
+                        onClick={() => setPaymentMethod('Cash')}
+                    >
+                        <span>💵</span> Cash on Delivery
+                    </div>
+                </div>
+
                 <h2>Total: ${total.toFixed(2)}</h2>
                 <button type="submit" className="btn-primary">Place Order</button>
             </form>
