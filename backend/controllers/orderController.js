@@ -12,8 +12,10 @@ const addOrderItems = async (req, res) => {
         totalPrice,
         totalAmount,
         subtotal,
-        deliveryFee
+        deliveryFee,
+        phone
     } = req.body;
+
 
     if ((!orderItems && !req.body.items) || (orderItems && orderItems.length === 0)) {
         res.status(400);
@@ -27,8 +29,10 @@ const addOrderItems = async (req, res) => {
             paymentMethod,
             subtotal: subtotal || totalPrice, // fallback
             deliveryFee: deliveryFee || 0,
-            totalAmount: totalAmount || totalPrice
+            totalAmount: totalAmount || totalPrice,
+            phone
         });
+
 
         const createdOrder = await order.save();
         res.status(201).json(createdOrder);

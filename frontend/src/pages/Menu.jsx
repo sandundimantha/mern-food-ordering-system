@@ -22,11 +22,34 @@ const Menu = () => {
             if (data.length > 0) {
                 setFoods(data);
             } else {
-                setFoods(sampleFoods);
+                let filtered = sampleFoods;
+                if (keyword) {
+                    filtered = filtered.filter(f => f.name.toLowerCase().includes(keyword.toLowerCase()));
+                }
+                if (selectedCategory) {
+                    // Check both categories and sampleCategories in case of switch
+                    const allCats = [...categories, ...sampleCategories];
+                    const cat = allCats.find(c => c._id === selectedCategory);
+                    if (cat) {
+                        filtered = filtered.filter(f => f.categoryName === cat.name);
+                    }
+                }
+                setFoods(filtered);
             }
         } catch (error) {
             console.log('Error fetching foods, using sample data');
-            setFoods(sampleFoods);
+            let filtered = sampleFoods;
+            if (keyword) {
+                filtered = filtered.filter(f => f.name.toLowerCase().includes(keyword.toLowerCase()));
+            }
+            if (selectedCategory) {
+                const allCats = [...categories, ...sampleCategories];
+                const cat = allCats.find(c => c._id === selectedCategory);
+                if (cat) {
+                    filtered = filtered.filter(f => f.categoryName === cat.name);
+                }
+            }
+            setFoods(filtered);
         }
     };
 
@@ -237,13 +260,35 @@ const Menu = () => {
         fetchFoods();
     }, [selectedCategory]); // Fetch when category changes
 
+    const sampleCategories = [
+        { _id: '1', name: 'Burgers' },
+        { _id: '2', name: 'Kottu' },
+        { _id: '3', name: 'Rice' },
+        { _id: '4', name: 'Sides' },
+        { _id: '5', name: 'Steak' },
+        { _id: '6', name: 'Fast Food' },
+        { _id: '7', name: 'Drinks' },
+        { _id: '8', name: 'Grill' },
+        { _id: '9', name: 'Chopsy' }
+    ];
+
     useEffect(() => {
         const fetchCategories = async () => {
-            const { data } = await axios.get('http://localhost:5000/api/categories');
-            setCategories(data);
+            try {
+                const { data } = await axios.get('http://localhost:5000/api/categories');
+                if (data.length > 0) {
+                    setCategories(data);
+                } else {
+                    setCategories(sampleCategories);
+                }
+            } catch (error) {
+                setCategories(sampleCategories);
+            }
         };
         fetchCategories();
     }, []);
+
+
 
     const searchHandler = (e) => {
         e.preventDefault();

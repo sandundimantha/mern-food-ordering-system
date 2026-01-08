@@ -83,6 +83,75 @@ ul {
   box-shadow: 0 4px 10px rgba(241, 196, 15, 0.3);
 }
 
+
+
+.nav-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-profile-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--primary-color);
+}
+
+.nav-profile-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: var(--primary-color);
+  color: var(--secondary-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.profile-dropdown-container {
+  position: relative;
+  cursor: pointer;
+}
+
+.profile-dropdown-menu {
+  position: absolute;
+  top: 120%;
+  right: 0;
+  background-color: white;
+  box-shadow: var(--shadow-md);
+  border-radius: 10px;
+  padding: 0.5rem 0;
+  min-width: 180px;
+  z-index: 1000;
+  border: 1px solid var(--border-color);
+}
+
+.dropdown-item {
+  display: block;
+  padding: 0.8rem 1.5rem;
+  color: var(--text-main);
+  font-weight: 500;
+  transition: background 0.2s;
+  font-size: 0.95rem;
+}
+
+.dropdown-item:hover {
+  background-color: var(--bg-secondary);
+  color: var(--primary-color);
+}
+
+
+.nav-links a.active-link {
+  background-color: var(--primary-color);
+  color: var(--secondary-color);
+  box-shadow: 0 4px 10px rgba(241, 196, 15, 0.3);
+}
+
+
 /* Hero Section */
 .hero {
   text-align: center;

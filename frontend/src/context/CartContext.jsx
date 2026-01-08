@@ -16,14 +16,18 @@ export const CartProvider = ({ children }) => {
                     const config = { headers: { Authorization: `Bearer ${user.token}` } };
                     const { data } = await axios.get('http://localhost:5000/api/cart', config);
                     // Map server items to frontend format if needed
-                    const mappedItems = data.items.map(item => ({
-                        _id: item.foodId._id,
-                        name: item.foodId.name,
-                        price: item.foodId.price,
-                        image: item.foodId.image,
-                        qty: item.quantity
-                    }));
+                    const mappedItems = data.items.map(item => {
+                        if (!item.foodId) return null; // Handle deleted food items
+                        return {
+                            _id: item.foodId._id,
+                            name: item.foodId.name,
+                            price: item.foodId.price,
+                            image: item.foodId.image,
+                            qty: item.quantity
+                        };
+                    }).filter(item => item !== null);
                     setCartItems(mappedItems);
+
                 } catch (error) {
                     console.error("Failed to fetch server cart", error);
                 }
@@ -55,15 +59,20 @@ export const CartProvider = ({ children }) => {
                 }, config);
 
                 // Update local state with server response (which returns full populated cart)
-                const mappedItems = data.items.map(i => ({
-                    _id: i.foodId._id,
-                    name: i.foodId.name,
-                    price: i.foodId.price,
-                    image: i.foodId.image,
-                    qty: i.quantity
-                }));
+                const mappedItems = data.items.map(i => {
+                    if (!i.foodId) return null;
+                    return {
+                        _id: i.foodId._id,
+                        name: i.foodId.name,
+                        price: i.foodId.price,
+                        image: i.foodId.image,
+                        qty: i.quantity
+                    };
+                }).filter(i => i !== null);
                 setCartItems(mappedItems);
+                alert("Item added to cart successfully!");
             } catch (error) {
+
                 alert('Failed to add to server cart');
             }
         } else {
@@ -77,7 +86,9 @@ export const CartProvider = ({ children }) => {
             } else {
                 setCartItems([...cartItems, { ...item, qty: 1 }]);
             }
+            alert("Item added to cart successfully!");
         }
+
     };
 
     const removeFromCart = async (id) => {

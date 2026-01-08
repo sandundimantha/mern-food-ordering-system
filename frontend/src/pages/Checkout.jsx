@@ -1,4 +1,5 @@
-import { useState, useContext } from 'react';
+import { useState, useContext, useEffect } from 'react';
+
 import CartContext from '../context/CartContext';
 import AuthContext from '../context/AuthContext';
 import axios from 'axios';
@@ -8,8 +9,18 @@ const Checkout = () => {
     const { cartItems, clearCart } = useContext(CartContext);
     const { user } = useContext(AuthContext);
     const [address, setAddress] = useState('');
+    const [phone, setPhone] = useState('');
     const [paymentMethod, setPaymentMethod] = useState('Cash');
     const navigate = useNavigate();
+
+    useEffect(() => {
+        if (!user) {
+            navigate('/login');
+        } else if (cartItems.length === 0) {
+            navigate('/menu');
+        }
+    }, [user, cartItems, navigate]);
+
 
     const total = cartItems.reduce((acc, item) => acc + item.qty * item.price, 0);
 
@@ -25,6 +36,7 @@ const Checkout = () => {
                 foodId: item._id
             })),
             shippingAddress: address,
+            phone,
             paymentMethod,
             totalPrice: total
         };
@@ -56,6 +68,16 @@ const Checkout = () => {
                     onChange={(e) => setAddress(e.target.value)}
                     required
                 />
+
+                <h3>Phone Number</h3>
+                <input
+                    type="text"
+                    placeholder="Enter your phone number"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    required
+                />
+
 
                 <h3>Payment Method</h3>
                 <div className="payment-options">

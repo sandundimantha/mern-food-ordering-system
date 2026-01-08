@@ -8,23 +8,31 @@ const Register = () => {
     const [password, setPassword] = useState('');
     const [phone, setPhone] = useState('');
     const [address, setAddress] = useState('');
+    const [error, setError] = useState('');
     const { register } = useContext(AuthContext);
+
     const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        setError('');
         try {
+
             await register(name, email, password, phone, address);
-            navigate('/');
+            navigate('/profile');
         } catch (error) {
-            alert('Registration failed');
+            setError(error.response?.data?.message || 'Registration failed');
         }
+
+
     };
 
     return (
         <div className="register-container">
             <h2>Register</h2>
+            {error && <p className="error-message" style={{ color: 'red', textAlign: 'center' }}>{error}</p>}
             <form onSubmit={handleSubmit}>
+
                 <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Name" required />
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email" required />
                 <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Password" required />
